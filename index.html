@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#146b3a">
+<title>ETS STYVE OTYAM ET FILS MARKET</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f5f7f5;color:#193322}
+header{background:#146b3a;color:white;padding:22px 16px;text-align:center;border-bottom:5px solid #d5ad45}
+header h1{font-size:22px;margin:0 0 7px}header p{margin:0;color:#f6df9b}
+main{max-width:850px;margin:22px auto;padding:0 14px}.card{background:white;padding:18px;border-radius:14px;margin:14px 0;box-shadow:0 2px 12px #0000000d}
+h2{color:#146b3a;margin-top:0}.muted{color:#66756b;font-size:14px}
+input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #cbd5ce;font-size:16px}
+button{background:#146b3a;color:white;border:0;font-weight:bold}
+#products{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.product{border:1px solid #e1e8e2;padding:12px;border-radius:10px}.price{font-weight:bold;color:#a57913}
+footer{text-align:center;padding:24px;color:#66756b;font-size:13px}
+</style></head>
+<body>
+<header><h1>ETS STYVE OTYAM ET FILS MARKET</h1><p>Achetez • Vendez • Faites-vous livrer au Cameroun</p></header>
+<main>
+<section class="card"><h2>Bienvenue sur notre marketplace</h2>
+<p>Découvrez les produits proposés par nos commerçants et commandez simplement.</p>
+<p class="muted">Version de test : les paiements Mobile Money ne sont pas encore activés. Aucune transaction financière réelle n'est effectuée.</p></section>
+<section class="card"><h2>Nos produits</h2><div id="products">Chargement des produits…</div></section>
+<section class="card"><h2>Connexion / inscription</h2>
+<input id="name" placeholder="Nom (pour inscription)">
+<input id="phone" placeholder="Numéro de téléphone">
+<input id="password" type="password" placeholder="Mot de passe (8 caractères minimum)">
+<select id="role"><option value="customer">Client</option><option value="merchant">Commerçant</option><option value="courier">Livreur</option></select>
+<button onclick="register()">Créer un compte</button><button onclick="login()">Se connecter</button>
+<p id="message" class="muted"></p></section>
+</main><footer>ETS STYVE OTYAM ET FILS MARKET · Cameroun</footer>
+<script>
+async function loadProducts(){
+ const box=document.getElementById('products');
+ try{const r=await fetch('/api/products');const data=await r.json();
+ box.innerHTML=data.length?data.map(p=>`<div class="product"><b>${esc(p.name)}</b><p>${esc(p.description||'')}</p><div class="price">${p.price_fcfa.toLocaleString('fr-FR')} FCFA</div><small>Stock : ${p.stock}</small></div>`).join(''):'Aucun produit publié pour le moment.';
+ }catch(e){box.textContent='Impossible de charger les produits.'}
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function send(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();document.getElementById('message').textContent=d.error||d.message||(d.user?'Compte créé. Connectez-vous.':'Opération terminée.');}
+function register(){send('/api/register',{name:name.value,phone:phone.value,password:password.value,role:role.value})}
+async function login(){const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:phone.value,password:password.value})});const d=await r.json();if(d.token){localStorage.setItem('market_token',d.token);message.textContent='Connexion réussie. Rôle : '+d.user.role;}else message.textContent=d.error||'Échec de connexion.'}
+loadProducts();
+</script></body></html>
